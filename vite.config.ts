@@ -5,6 +5,7 @@ import { defineConfig, Plugin } from 'vite';
 import express from 'express';
 import dotenv from 'dotenv';
 import { apiRouter } from './src/server/geminiRouter.ts';
+import { tryOnRouter } from './src/server/tryOnRouter.ts';
 
 dotenv.config();
 
@@ -16,6 +17,7 @@ function expressPlugin(): Plugin {
       app.use(express.json({ limit: '10mb' }));
       app.use(express.urlencoded({ extended: true, limit: '10mb' }));
       app.use('/api', apiRouter);
+      app.use('/api', tryOnRouter);
 
       server.middlewares.use((req, res, next) => {
         if (req.url?.startsWith('/api')) {

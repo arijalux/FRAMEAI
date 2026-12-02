@@ -44,6 +44,7 @@ const AIFrameFinder = lazy(() => import('./components/AIFrameFinder').then((m) =
 const CustomFrameDesigner = lazy(() =>
   import('./components/CustomFrameDesigner').then((m) => ({ default: m.CustomFrameDesigner }))
 );
+const AITryOnView = lazy(() => import('./components/AITryOnView').then((m) => ({ default: m.AITryOnView })));
 const RealSizeViewer = lazy(() => import('./components/RealSizeViewer').then((m) => ({ default: m.RealSizeViewer })));
 const SellerOperationsPortal = lazy(() =>
   import('./components/SellerOperationsPortal').then((m) => ({ default: m.SellerOperationsPortal }))
@@ -85,7 +86,7 @@ const FRAME_ONLY_LENS: LensConfiguration = {
 
 export default function App() {
   // Navigation View
-  const [activeView, setActiveView] = useState<'home' | 'catalog' | 'detail' | 'ar_tryon' | '3d_studio' | 'compare' | 'finder' | 'custom' | 'real_size' | 'seller'>(() =>
+  const [activeView, setActiveView] = useState<'home' | 'catalog' | 'detail' | 'ar_tryon' | 'ai_tryon' | '3d_studio' | 'compare' | 'finder' | 'custom' | 'real_size' | 'seller'>(() =>
     // The printed card's QR code opens the real-size viewer directly
     new URLSearchParams(window.location.search).has(REAL_SIZE_PARAM) ? 'real_size' : 'home'
   );
@@ -123,6 +124,8 @@ export default function App() {
   const [isBagOpen, setIsBagOpen] = useState<boolean>(false);
   const [isVaultOpen, setIsVaultOpen] = useState<boolean>(false);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  // Product the AI try-on starts with (from a frame's detail page); none when opened from the footer
+  const [aiTryOnFrame, setAiTryOnFrame] = useState<OpticalFrame | null>(null);
 
   // Cart & Orders State
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -730,6 +733,11 @@ export default function App() {
               setActiveView('ar_tryon');
             }}
             onToggleCompare={handleToggleCompare}
+            onTryOnAi={(f) => {
+              setAiTryOnFrame(f);
+              setActiveView('ai_tryon');
+              window.scrollTo({ top: 0 });
+            }}
             onToggleBookmark={(f) => toggleBookmark(f.id)}
             onSelectRelatedFrame={openDetail}
           />
@@ -902,6 +910,19 @@ export default function App() {
           />
         )}
 
+        {/* AI try-on: the visitor's photo with any product, made by a Gemini image model */}
+        {activeView === 'ai_tryon' && (
+          <AITryOnView
+            key={aiTryOnFrame?.id ?? 'any'}
+            frames={frames}
+            initialFrame={aiTryOnFrame}
+            onOpenArTryOn={() => {
+              if (aiTryOnFrame) setSelectedFrame(aiTryOnFrame);
+              setActiveView('ar_tryon');
+            }}
+          />
+        )}
+
         {/* VIEW 7: Real-size frame on a printed card */}
         {activeView === 'real_size' && (
           <RealSizeViewer
@@ -953,6 +974,16 @@ export default function App() {
                     setActiveView('finder');
                   }} className="hover:text-ink transition-colors">
               Cari dengan AI
+            </button>
+            <button
+              onClick={() => {
+                setAiTryOnFrame(null);
+                setActiveView('ai_tryon');
+                window.scrollTo({ top: 0 });
+              }}
+              className="hover:text-ink transition-colors"
+            >
+              Coba pakai (AI)
             </button>
             <button onClick={() => setActiveView('real_size')} className="hover:text-ink transition-colors">
               Ukuran asli

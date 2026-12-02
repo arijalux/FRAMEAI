@@ -34,6 +34,7 @@ interface FrameDetailViewProps {
   onConfigureLenses: (frame: OpticalFrame, color: FrameColorOption) => void;
   onTryOnAr: (frame: OpticalFrame) => void;
   onToggleCompare: (frame: OpticalFrame) => void;
+  onTryOnAi: (frame: OpticalFrame) => void;
   onToggleBookmark: (frame: OpticalFrame) => void;
   onSelectRelatedFrame: (frame: OpticalFrame) => void;
 }
@@ -57,6 +58,7 @@ export const FrameDetailView: React.FC<FrameDetailViewProps> = ({
   onConfigureLenses,
   onTryOnAr,
   onToggleCompare,
+  onTryOnAi,
   onToggleBookmark,
   onSelectRelatedFrame,
 }) => {
@@ -181,6 +183,14 @@ export const FrameDetailView: React.FC<FrameDetailViewProps> = ({
               >
                 <Camera className="w-3.5 h-3.5 text-sage" />
                 <span>Coba Kamera AR</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onTryOnAi(frame)}
+                className="h-9 px-4 rounded-full border border-line hover:border-ink text-xs font-medium text-ink whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-sage" />
+                <span>Coba pakai (AI)</span>
               </button>
               <button
                 type="button"
