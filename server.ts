@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { apiRouter } from './src/server/geminiRouter';
+import { tryOnRouter } from './src/server/tryOnRouter';
 
 dotenv.config();
 
@@ -21,6 +22,8 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Mount Gemini API proxy routes
 app.use('/api', apiRouter);
+// After apiRouter, whose rate limit and key check also cover these routes
+app.use('/api', tryOnRouter);
 
 // Serve static build assets in production
 const distPath = path.resolve(__dirname, 'dist');

@@ -64,7 +64,7 @@ function sendAiUnavailable(res: Response): void {
 // runs (in server.ts and vite.config.ts), so GEMINI_API_KEY from .env isn't set yet at load.
 // Without a key the SDK falls back to Google Cloud default credentials and fails.
 let aiClient: GoogleGenAI | null = null;
-function getAi(): GoogleGenAI {
+export function getAi(): GoogleGenAI {
   if (!aiClient) {
     aiClient = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
@@ -89,7 +89,7 @@ const MODEL_CHAIN: { model: string; timeoutMs: number }[] = [
   { model: 'gemini-3.5-flash-lite', timeoutMs: 20_000 },
 ];
 
-function isTransient(error: unknown): boolean {
+export function isTransient(error: unknown): boolean {
   const { status, name, message } = error as { status?: number; name?: string; message?: string };
   if (status === 429 || (status !== undefined && status >= 500)) return true;
   // Client-side timeout (AbortSignal) or a dropped connection
